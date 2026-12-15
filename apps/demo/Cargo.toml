@@ -1,0 +1,9 @@
+[package]
+name = "demo"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+antd.workspace = true
+gpui.workspace = true
+gpui-rsx.workspace = true
