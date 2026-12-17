@@ -1,16 +1,21 @@
 //! Demo：仿 antd 组件站 —— 左侧组件列表 + 组件页（Button / FloatButton）。
 
 mod button;
+mod divider;
 mod float_button;
+mod icons;
+mod sidebar;
+mod theme_switch;
+mod typography;
 
 use std::sync::Arc;
 
-use antd::theme::{self, Algorithm, AntTheme, GlobalToken, Rgba, ThemeConfig};
+use antd::theme::{self, Algorithm, AntTheme, GlobalToken, ThemeConfig};
 use antd::FloatButton;
 use gpui::base::{Scrollbar, ScrollbarMode};
 use gpui::prelude::*;
 use gpui::*;
-use gpui_rsx::{rsx, rsx_listener};
+use gpui_rsx::rsx;
 
 /// 组件页通用：小节标题。
 pub(crate) fn section_title(title: &'static str, desc: &'static str, token: &Arc<GlobalToken>) -> impl IntoElement {
@@ -60,95 +65,15 @@ fn antd_scrollbar(handle: &ScrollHandle, token: &Arc<GlobalToken>) -> impl IntoE
         })
 }
 
-/// 左侧导航菜单项。
-fn menu_item(
-    label: &'static str,
-    active: bool,
-    page: usize,
-    cx: &mut Context<DemoView>,
-    token: &Arc<GlobalToken>,
-) -> impl IntoElement {
-    let t = token.clone();
-    let bg = if active {
-        t.map.color_primary_bg
-    } else {
-        Rgba::new(0., 0., 0., 0.)
-    };
-    let fg = if active {
-        t.map.color_primary_text
-    } else {
-        t.map.color_text
-    };
-    rsx! {
-        <div
-            id={("demo-menu", page)}
-            class="flex items-center px-[16px]"
-            h={px(36.)}
-            rounded={px(t.seed.border_radius as f32)}
-            bg={bg.to_hsla()}
-            text_color={fg.to_hsla()}
-            cursor_pointer
-            on_click={rsx_listener!(cx, notify, move |view, _, _, _| {
-                view.page = page;
-            })}
-        >
-            {label}
-        </div>
-    }
-}
-
-/// 主题切换按钮（侧边栏底部）。
-fn theme_button(
-    label: &'static str,
-    mode: usize,
-    active: bool,
-    cx: &mut Context<DemoView>,
-    token: &Arc<GlobalToken>,
-) -> impl IntoElement {
-    let t = token.clone();
-    let bg = if active {
-        t.map.color_primary
-    } else {
-        t.map.color_bg_container
-    };
-    let fg = if active {
-        t.alias.color_text_light_solid
-    } else {
-        t.map.color_text
-    };
-    let border = if active {
-        t.map.color_primary
-    } else {
-        t.map.color_border
-    };
-    rsx! {
-        <div
-            id={("demo-theme", mode)}
-            class="flex items-center justify-center px-[12px]"
-            h={px(t.map.control_height_sm as f32)}
-            rounded={px(t.seed.border_radius as f32)}
-            bg={bg.to_hsla()}
-            border_1
-            border_color={border.to_hsla()}
-            text_color={fg.to_hsla()}
-            cursor_pointer
-            on_click={rsx_listener!(cx, notify, move |view, _, _, cx| {
-                view.mode = mode;
-                AntTheme::update(cx, DemoView::config_for(mode));
-            })}
-        >
-            {label}
-        </div>
-    }
-}
-
 #[derive(Default)]
 struct DemoView {
-    /// 0 = Button, 1 = FloatButton
+    /// 0 = Button, 1 = FloatButton, 2 = Icon, 3 = Typography, 4 = Divider
     page: usize,
     /// 0 = 默认, 1 = 暗色, 2 = 紧凑
     mode: usize,
     scroll_handle: ScrollHandle,
+    /// Button 示例页的交互状态（尺寸选择、图标位置、加载态、下拉菜单）。
+    button_state: button::PageState,
 }
 
 impl DemoView {
@@ -171,47 +96,17 @@ impl Render for DemoView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let token = theme::current(cx);
 
-        // —— 左侧导航 ——
-        let sidebar = {
-            let t = token.clone();
-            rsx! {
-                <div
-                    class="flex flex-col justify-between p-[16px]"
-                    w={px(220.)}
-                    h_full
-                    bg={t.map.color_bg_container.to_hsla()}
-                    border_1
-                    border_color={t.map.color_border.to_hsla()}
-                >
-                    <div class="flex flex-col gap-[16px]">
-                        <div class="flex flex-col gap-[4px]">
-                            <div class="text-[18px] font-bold">{"Antd GPUI"}</div>
-                            <div class="text-[12px]" text_color={t.map.color_text_tertiary.to_hsla()}>
-                                {"Design Token 复刻 · gpui-kit"}</div>
-                        </div>
-                        <div class="flex flex-col gap-[4px]">
-                            <div class="text-[12px]" text_color={t.map.color_text_tertiary.to_hsla()}>{"组件"}</div>
-                            {menu_item("Button 按钮", self.page == 0, 0, cx, &token).into_any_element()}
-                            {menu_item("FloatButton 浮动按钮", self.page == 1, 1, cx, &token).into_any_element()}
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-[8px]">
-                        <div class="text-[12px]" text_color={t.map.color_text_tertiary.to_hsla()}>{"主题"}</div>
-                        <div class="flex gap-[8px]">
-                            {theme_button("默认", 0, self.mode == 0, cx, &token).into_any_element()}
-                            {theme_button("暗色", 1, self.mode == 1, cx, &token).into_any_element()}
-                            {theme_button("紧凑", 2, self.mode == 2, cx, &token).into_any_element()}
-                        </div>
-                    </div>
-                </div>
-            }
+        // —— 当前组件页（需要 &mut cx，先于 sidebar 构造以规避借用重叠） ——
+        let page_content = match self.page {
+            0 => button::page(&token, &self.button_state, cx).into_any_element(),
+            1 => float_button::page(&token).into_any_element(),
+            2 => icons::page(&token).into_any_element(),
+            3 => typography::page(&token).into_any_element(),
+            _ => divider::page(&token).into_any_element(),
         };
 
-        // —— 当前组件页 ——
-        let page_content = match self.page {
-            0 => button::page(&token).into_any_element(),
-            _ => float_button::page(&token).into_any_element(),
-        };
+        // —— 左侧导航 ——
+        let sidebar = sidebar::sidebar(self.page, self.mode, cx, &token);
 
         // —— 常驻浮动按钮 ——
         let scroll_handle = self.scroll_handle.clone();
@@ -220,8 +115,8 @@ impl Render for DemoView {
             <div class="size-full flex" bg={token.map.color_bg_layout.to_hsla()} text_color={token.map.color_text.to_hsla()}>
                 {sidebar.into_any_element()}
 
-                <div class="flex-1 flex flex-col relative">
-                    <div id="page-scroll" class="size-full overflow-y-scroll" track_scroll={&self.scroll_handle}>
+                <div class="flex-1 min-w-0 flex flex-col relative">
+                    <div id="page-scroll" class="flex-1 min-h-0 flex flex-col overflow-y-scroll" track_scroll={&self.scroll_handle}>
                         {page_content}
                     </div>
 
@@ -243,6 +138,12 @@ fn main() {
     application().with_assets(assets::Assets).run(|cx: &mut App| {
         gpui::init(cx);
         AntTheme::update(cx, ThemeConfig::default());
+        cx.set_app_identity("antd-gpui-demo", "Antd GPUI Demo");
+
+        // 窗口/任务栏图标（X11 通过 _NET_WM_ICON；Wayland/KDE 通过 app_id + .desktop）
+        let icon = image::load_from_memory(include_bytes!("../assets/icon.png"))
+            .ok()
+            .map(|img| Arc::new(img.to_rgba8()));
 
         // 窗口尺寸 = 所在显示器可视区域（不含任务栏）的 75%，居中放置
         let display = cx.active_display().or_else(|| cx.primary_display());
@@ -250,7 +151,7 @@ fn main() {
             .map(|d| d.visible_bounds())
             .unwrap_or_else(|| Bounds::new(point(px(0.), px(0.)), size(px(1200.), px(600.))));
         let width = screen.size.width * 0.75;
-        let height = screen.size.height * 0.75;
+        let height = screen.size.height * 0.85;
         let origin = screen.origin
             + point(
                 (screen.size.width - width) / 2.,
@@ -263,6 +164,8 @@ fn main() {
                     origin,
                     size(width, height),
                 ))),
+                app_id: Some("antd-gpui-demo".into()),
+                icon,
                 ..Default::default()
             },
             cx,

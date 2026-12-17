@@ -79,6 +79,24 @@ impl FloatButtonToken {
     }
 }
 
+
+token_struct! {
+    /// Typography 的 Component Token（对齐 antd `componentToken`）。
+    pub struct TypographyToken => TypographyTokenPatch {
+        /// 标题上间距（单位：em，相对标题字号）。
+        pub title_margin_top: f64 = 1.2,
+        /// 标题下间距（单位：em，相对标题字号）。
+        pub title_margin_bottom: f64 = 0.5,
+    }
+}
+
+impl TypographyToken {
+    /// antd `prepareComponentToken` 默认值。
+    pub fn derive(_global: &GlobalToken) -> Self {
+        Self::default()
+    }
+}
+
 impl ButtonToken {
     /// antd `prepareComponentToken`：由全局 token 派生 Button 默认 token。
     pub fn derive(global: &GlobalToken) -> Self {

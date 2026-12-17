@@ -8,6 +8,7 @@ edition = "2024"
 
 [workspace.dependencies]
 antd = { path = "crates/antd" }
+antd-icons = { path = "crates/antd-icons" }
 gpui = { package = "gpui-kit", version = "=1.0.0" }
 gpui-rsx = "0.15.0"
 serde = { version = "1", features = ["derive"] }

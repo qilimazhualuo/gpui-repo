@@ -3,7 +3,9 @@
 use serde::{Deserialize, Serialize};
 
 use super::algorithm::{self, Algorithm};
-use super::component_token::{ButtonToken, ButtonTokenPatch, FloatButtonToken};
+use super::component_token::{
+    ButtonToken, ButtonTokenPatch, FloatButtonToken, TypographyToken, TypographyTokenPatch,
+};
 use super::token::{AliasToken, MapToken, SeedToken, TokenPatch};
 
 /// 主题配置（对应 antd `ConfigProvider theme`）。
@@ -57,6 +59,9 @@ pub struct ComponentTheme {
     /// FloatButton 的组件 token 覆盖。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub float_button: Option<super::component_token::FloatButtonTokenPatch>,
+    /// Typography 的组件 token 覆盖。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub typography: Option<TypographyTokenPatch>,
     /// 组件级算法（antd 默认不派生，纯覆盖）。
     pub algorithm: ComponentAlgorithm,
 }
@@ -132,6 +137,19 @@ impl GlobalToken {
             .map(|c| self.with_patch(config, c));
         let mut derived = FloatButtonToken::derive(scoped.as_ref().unwrap_or(self));
         if let Some(patch) = component.and_then(|c| c.float_button.as_ref()) {
+            patch.apply(&mut derived);
+        }
+        derived
+    }
+
+    /// 解析 Typography 的组件 token（组件级覆盖 > 派生值）。
+    pub fn typography_token(&self, config: &ThemeConfig) -> TypographyToken {
+        let component = config.components.get("Typography");
+        let scoped = component
+            .filter(|c| c.algorithm == ComponentAlgorithm::Inherit)
+            .map(|c| self.with_patch(config, c));
+        let mut derived = TypographyToken::derive(scoped.as_ref().unwrap_or(self));
+        if let Some(patch) = component.and_then(|c| c.typography.as_ref()) {
             patch.apply(&mut derived);
         }
         derived

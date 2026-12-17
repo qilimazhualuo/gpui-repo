@@ -12,7 +12,10 @@ pub mod types;
 
 pub use algorithm::Algorithm;
 pub use color::Rgba;
-pub use component_token::{ButtonToken, ButtonTokenPatch, FloatButtonToken, FloatButtonTokenPatch};
+pub use component_token::{
+    ButtonToken, ButtonTokenPatch, FloatButtonToken, FloatButtonTokenPatch, TypographyToken,
+    TypographyTokenPatch,
+};
 pub use global::{ComponentAlgorithm, ComponentTheme, GlobalToken, ThemeConfig};
 pub use provider::{current, resolve, scoped, AntTheme};
 pub use token::{

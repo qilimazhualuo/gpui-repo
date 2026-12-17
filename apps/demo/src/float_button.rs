@@ -12,7 +12,7 @@ use crate::{card, section_title};
 
 pub fn page(token: &Arc<GlobalToken>) -> impl IntoElement {
     rsx! {
-        <div class="flex flex-col gap-[24px] p-[32px]">
+        <div class="flex flex-col gap-[24px] p-[32px] w-full">
             <div class="flex flex-col gap-[8px]">
                 <div class="text-[28px] font-bold">{"FloatButton 浮动按钮"}</div>
                 <div class="text-[14px]">

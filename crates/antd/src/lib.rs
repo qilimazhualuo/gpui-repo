@@ -3,5 +3,6 @@
 pub mod components;
 pub mod theme;
 
+pub use antd_icons as icons;
 pub use components::*;
 pub use theme::{GlobalToken, ThemeConfig};

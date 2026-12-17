@@ -267,9 +267,17 @@ checksum = "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7"
 name = "antd"
 version = "0.1.0"
 dependencies = [
+ "antd-icons",
  "gpui-kit",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "antd-icons"
+version = "0.1.0"
+dependencies = [
+ "gpui-kit",
 ]
 
 [[package]]
@@ -1190,8 +1198,10 @@ name = "demo"
 version = "0.1.0"
 dependencies = [
  "antd",
+ "antd-icons",
  "gpui-kit",
  "gpui-rsx",
+ "image",
 ]
 
 [[package]]
