@@ -2,8 +2,12 @@
 
 mod button;
 mod divider;
+mod flex;
 mod float_button;
+mod grid;
 mod icons;
+mod layout;
+mod masonry;
 mod sidebar;
 mod theme_switch;
 mod typography;
@@ -45,7 +49,7 @@ pub(crate) fn card(children: impl IntoElement, token: &Arc<GlobalToken>) -> impl
 }
 
 /// antd 风格滚动条（细轨道 + 悬停加深的滑块）。
-fn antd_scrollbar(handle: &ScrollHandle, token: &Arc<GlobalToken>) -> impl IntoElement {
+pub(crate) fn antd_scrollbar(handle: &ScrollHandle, token: &Arc<GlobalToken>) -> impl IntoElement {
     let t = token.clone();
     Scrollbar::vertical(handle)
         .mode(ScrollbarMode::Hover)
@@ -67,13 +71,21 @@ fn antd_scrollbar(handle: &ScrollHandle, token: &Arc<GlobalToken>) -> impl IntoE
 
 #[derive(Default)]
 struct DemoView {
-    /// 0 = Button, 1 = FloatButton, 2 = Icon, 3 = Typography, 4 = Divider
+    /// 0 = Button, 1 = FloatButton, 2 = Icon, 3 = Typography, 4 = Divider, 5 = Flex, 6 = Grid, 7 = Layout, 8 = Masonry
     page: usize,
     /// 0 = 默认, 1 = 暗色, 2 = 紧凑
     mode: usize,
     scroll_handle: ScrollHandle,
+    /// 左侧组件列表滚动句柄。
+    sidebar_scroll_handle: ScrollHandle,
     /// Button 示例页的交互状态（尺寸选择、图标位置、加载态、下拉菜单）。
     button_state: button::PageState,
+    /// Flex 示例页的交互状态（方向、对齐方式、间距）。
+    flex_state: flex::PageState,
+    /// Layout 示例页的交互状态（受控折叠、响应式断点、回调记录）。
+    layout_state: layout::PageState,
+    /// Masonry 示例页的交互状态（动态条目、持续更新高度）。
+    masonry_state: masonry::PageState,
 }
 
 impl DemoView {
@@ -93,8 +105,9 @@ impl DemoView {
 }
 
 impl Render for DemoView {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let token = theme::current(cx);
+        let viewport_width = f32::from(window.viewport_size().width);
 
         // —— 当前组件页（需要 &mut cx，先于 sidebar 构造以规避借用重叠） ——
         let page_content = match self.page {
@@ -102,11 +115,22 @@ impl Render for DemoView {
             1 => float_button::page(&token).into_any_element(),
             2 => icons::page(&token).into_any_element(),
             3 => typography::page(&token).into_any_element(),
-            _ => divider::page(&token).into_any_element(),
+            4 => divider::page(&token).into_any_element(),
+            5 => flex::page(&token, &self.flex_state, cx).into_any_element(),
+            6 => grid::page(&token, viewport_width).into_any_element(),
+            7 => layout::page(&token, &self.layout_state, viewport_width, cx).into_any_element(),
+            8 => masonry::page(&token, &self.masonry_state, viewport_width, cx).into_any_element(),
+            _ => grid::page(&token, viewport_width).into_any_element(),
         };
 
         // —— 左侧导航 ——
-        let sidebar = sidebar::sidebar(self.page, self.mode, cx, &token);
+        let sidebar = sidebar::sidebar(
+            self.page,
+            self.mode,
+            cx,
+            &token,
+            &self.sidebar_scroll_handle,
+        );
 
         // —— 常驻浮动按钮 ——
         let scroll_handle = self.scroll_handle.clone();

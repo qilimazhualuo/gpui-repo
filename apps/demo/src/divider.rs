@@ -1,91 +1,198 @@
-//! Divider 分割线页：水平 / 带文字 / 对齐 / 虚线 / 垂直 / 简易样式。
+//! Divider 分割线页：对齐 antd 官方示例
+//! （水平 / 带文字 / 间距大小 / 正文样式 / 垂直 / 变体 / 组件 Token）。
 
 use std::sync::Arc;
 
-use antd::theme::GlobalToken;
-use antd::Divider;
+use antd::theme::{DividerToken, GlobalToken};
+use antd::{Divider, DividerSize, DividerVariant};
 use gpui::prelude::*;
 use gpui::*;
 use gpui_rsx::rsx;
 
 use crate::{card, section_title};
 
+const LOREM: &str = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed nonne merninisti licere mihi ista probare, quae sunt a te dicta? Refert tamen, quo modo.";
+
 fn paragraph(text: &'static str, token: &Arc<GlobalToken>) -> impl IntoElement {
+    let t = token.clone();
     div()
-        .text_size(px(token.map.font_size as f32))
-        .text_color(token.map.color_text.to_hsla())
+        .text_size(px(t.map.font_size as f32))
+        .line_height(relative(t.map.line_height as f32))
+        .text_color(t.map.color_text.to_hsla())
         .child(text)
+}
+
+fn link_text(text: &'static str, token: &Arc<GlobalToken>) -> impl IntoElement {
+    let t = token.clone();
+    div()
+        .text_size(px(t.map.font_size as f32))
+        .text_color(t.map.color_link.to_hsla())
+        .child(text)
+}
+
+fn demo_section(
+    title: &'static str,
+    desc: &'static str,
+    content: impl IntoElement,
+    token: &Arc<GlobalToken>,
+) -> impl IntoElement {
+    rsx! {
+        <div class="flex flex-col gap-[16px]">
+            {section_title(title, desc, token).into_any_element()}
+            {card(content.into_any_element(), token).into_any_element()}
+        </div>
+    }
 }
 
 pub fn page(token: &Arc<GlobalToken>) -> impl IntoElement {
     let t = token.clone();
     let text_color = t.map.color_text.to_hsla();
 
+    let custom_token = DividerToken {
+        text_padding_inline: 2.,
+        orientation_margin: 0.2,
+        vertical_margin_inline: 16.,
+    };
+
     rsx! {
         <div class="flex flex-col gap-[24px] p-[32px] w-full">
             <div class="flex flex-col gap-[8px]">
                 <div class="text-[28px] font-bold">{"Divider 分割线"}</div>
                 <div class="text-[14px]">
-                    {"区隔内容的分割线，支持水平 / 垂直、文字对齐、虚线与 plain 样式。"}
+                    {"区隔内容的分割线，支持水平 / 垂直、标题位置、间距尺寸、plain 样式与 solid / dashed / dotted 变体。"}
                 </div>
             </div>
 
-            {section_title("水平分割线", "最基础的用法，没有文字时展示一条横向分割线。", token).into_any_element()}
-            {card(
+            {demo_section(
+                "水平分割线",
+                "Divider 默认为水平方向，不带文字时展示一条横向分割线；dashed 可切换为虚线。",
                 div()
                     .flex()
                     .flex_col()
-                    .child(paragraph("A design language for background applications.", token))
+                    .text_color(text_color)
+                    .child(paragraph(LOREM, token))
                     .child(Divider::new())
-                    .child(paragraph("A design language for background applications.", token))
-                    .into_any_element(),
-                token,
-            ).into_any_element()}
-
-            {section_title("带文字的分割线", "文字默认居中，也支持左对齐 / 右对齐与 orientationMargin。", token).into_any_element()}
-            {card(
-                div()
-                    .flex()
-                    .flex_col()
-                    .child(Divider::new().text("Center Text"))
-                    .child(Divider::new().text("Left Text").left())
-                    .child(Divider::new().text("Right Text").right())
-                    .child(Divider::new().text("Left Text with 0 orientationMargin").left().orientation_margin(0.))
-                    .child(Divider::new().text("Right Text with 50px orientationMargin").right().orientation_margin(50.))
-                    .child(Divider::new().text("Plain Text").plain())
-                    .child(Divider::new().text("Left Plain Text").left().plain())
-                    .into_any_element(),
-                token,
-            ).into_any_element()}
-
-            {section_title("虚线分割线", "通过 dashed 设置虚线样式。", token).into_any_element()}
-            {card(
-                div()
-                    .flex()
-                    .flex_col()
+                    .child(paragraph(LOREM, token))
                     .child(Divider::new().dashed())
-                    .child(Divider::new().text("Dashed with text").dashed())
-                    .child(paragraph("A design language for background applications.", token))
-                    .into_any_element(),
+                    .child(paragraph(LOREM, token)),
                 token,
             ).into_any_element()}
 
-            {section_title("垂直分割线", "在行内使用 vertical 分隔文本。", token).into_any_element()}
-            {card(
+            {demo_section(
+                "带文字的分割线",
+                "通过 text 设置标题；titlePlacement 支持 start / center / end，orientationMargin 设置文字与最近边缘的间距。",
+                div()
+                    .flex()
+                    .flex_col()
+                    .text_color(text_color)
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Text"))
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Left Text").start())
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Right Text").end())
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Left Text margin with 0").start().orientation_margin(0.))
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Right Text margin with 50px").end().orientation_margin(50.))
+                    .child(paragraph(LOREM, token)),
+                token,
+            ).into_any_element()}
+
+            {demo_section(
+                "设置分割线的间距大小",
+                "通过 size 设置 small / medium / large 三种间距尺寸（仅水平方向生效）。",
+                div()
+                    .flex()
+                    .flex_col()
+                    .text_color(text_color)
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().size(DividerSize::Small))
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().size(DividerSize::Medium))
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().size(DividerSize::Large))
+                    .child(paragraph(LOREM, token)),
+                token,
+            ).into_any_element()}
+
+            {demo_section(
+                "分割文字使用正文样式",
+                "通过 plain 设置标题为正文字号、字重与颜色。",
+                div()
+                    .flex()
+                    .flex_col()
+                    .text_color(text_color)
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Text").plain())
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Left Text").start().plain())
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Right Text").end().plain())
+                    .child(paragraph(LOREM, token)),
+                token,
+            ).into_any_element()}
+
+            {demo_section(
+                "垂直分割线",
+                "使用 orientation 为 vertical 或 vertical 简写创建垂直分割线，可用于行内文本与链接之间。",
                 div()
                     .flex()
                     .items_center()
                     .flex_wrap()
                     .text_size(px(t.map.font_size as f32))
                     .text_color(text_color)
-                    .child(div().child("Link"))
-                    .child(Divider::new().vertical().theme(token.clone()))
-                    .child(div().child("Link"))
-                    .child(Divider::new().vertical().theme(token.clone()))
-                    .child(div().child("Link"))
-                    .child(Divider::new().vertical().dashed().theme(token.clone()))
-                    .child(div().child("Dashed"))
-                    .into_any_element(),
+                    .child(div().child("Text"))
+                    .child(Divider::new().vertical())
+                    .child(link_text("Link", token))
+                    .child(Divider::new().orientation(antd::DividerOrientation::Vertical))
+                    .child(link_text("Link", token))
+                    .child(Divider::new().vertical().dotted())
+                    .child(link_text("Link", token)),
+                token,
+            ).into_any_element()}
+
+            {demo_section(
+                "变体",
+                "Divider 默认为 solid，可通过 variant 或 dashed / dotted 简写切换为虚线或点线。",
+                div()
+                    .flex()
+                    .flex_col()
+                    .text_color(text_color)
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Solid").variant(DividerVariant::Solid))
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Dotted").variant(DividerVariant::Dotted))
+                    .child(paragraph(LOREM, token))
+                    .child(Divider::new().text("Dashed").variant(DividerVariant::Dashed))
+                    .child(paragraph(LOREM, token)),
+                token,
+            ).into_any_element()}
+
+            {demo_section(
+                "组件 Token",
+                "通过 DividerToken 覆盖 textPaddingInline、orientationMargin 与 verticalMarginInline。",
+                div()
+                    .flex()
+                    .flex_col()
+                    .text_color(text_color)
+                    .child(paragraph(LOREM, token))
+                    .child(
+                        Divider::new()
+                            .text("Custom Token")
+                            .start()
+                            .component_token(custom_token.clone()),
+                    )
+                    .child(paragraph(LOREM, token))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .child(div().child("Text"))
+                            .child(Divider::new().vertical().component_token(custom_token))
+                            .child(div().child("Text")),
+                    )
+                    .child(paragraph(LOREM, token)),
                 token,
             ).into_any_element()}
         </div>

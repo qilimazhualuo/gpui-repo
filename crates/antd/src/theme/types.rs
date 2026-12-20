@@ -56,6 +56,116 @@ impl<'de> Deserialize<'de> for Seconds {
     }
 }
 
+
+/// CSS padding 简写（如 `"0 50px"` / `"24px 50px"`），内部按四边像素值存储。
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Padding {
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+    pub left: f64,
+}
+
+impl Padding {
+    pub const fn new(top: f64, right: f64, bottom: f64, left: f64) -> Self {
+        Self {
+            top,
+            right,
+            bottom,
+            left,
+        }
+    }
+
+    /// 上下 / 左右两值写法（如 `0 50px`）。
+    pub const fn xy(vertical: f64, horizontal: f64) -> Self {
+        Self {
+            top: vertical,
+            right: horizontal,
+            bottom: vertical,
+            left: horizontal,
+        }
+    }
+
+    pub const fn all(value: f64) -> Self {
+        Self {
+            top: value,
+            right: value,
+            bottom: value,
+            left: value,
+        }
+    }
+}
+
+fn format_padding_edge(v: f64) -> String {
+    if v == 0. {
+        "0".to_string()
+    } else {
+        format!("{}px", v)
+    }
+}
+
+impl fmt::Display for Padding {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let t = format_padding_edge(self.top);
+        let r = format_padding_edge(self.right);
+        let b = format_padding_edge(self.bottom);
+        let l = format_padding_edge(self.left);
+        if self.top == self.bottom && self.left == self.right {
+            if self.top == self.right {
+                write!(f, "{}", t)
+            } else {
+                write!(f, "{} {}", t, r)
+            }
+        } else if self.left == self.right {
+            write!(f, "{} {} {}", t, r, b)
+        } else {
+            write!(f, "{} {} {} {}", t, r, b, l)
+        }
+    }
+}
+
+impl FromStr for Padding {
+    type Err = ColorError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let err = || ColorError(s.to_string());
+        let values: Vec<f64> = s
+            .split_whitespace()
+            .map(|part| {
+                part.strip_suffix("px")
+                    .unwrap_or(part)
+                    .parse::<f64>()
+                    .map_err(|_| err())
+            })
+            .collect::<Result<_, _>>()?;
+        match values.as_slice() {
+            [all] => Ok(Self::all(*all)),
+            [y, x] => Ok(Self::xy(*y, *x)),
+            [t, x, b] => Ok(Self::new(*t, *x, *b, *x)),
+            [t, r, b, l] => Ok(Self::new(*t, *r, *b, *l)),
+            _ => Err(err()),
+        }
+    }
+}
+
+impl Serialize for Padding {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for Padding {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let s = String::deserialize(deserializer)?;
+        Padding::from_str(&s).map_err(serde::de::Error::custom)
+    }
+}
+
+impl From<&str> for Padding {
+    fn from(value: &str) -> Self {
+        Padding::from_str(value).unwrap_or_default()
+    }
+}
+
 /// `cubic-bezier(x1, y1, x2, y2)` 缓动曲线。
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CubicBezier {

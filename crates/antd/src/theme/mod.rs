@@ -13,8 +13,8 @@ pub mod types;
 pub use algorithm::Algorithm;
 pub use color::Rgba;
 pub use component_token::{
-    ButtonToken, ButtonTokenPatch, FloatButtonToken, FloatButtonTokenPatch, TypographyToken,
-    TypographyTokenPatch,
+    ButtonToken, ButtonTokenPatch, DividerToken, DividerTokenPatch, FloatButtonToken,
+    FloatButtonTokenPatch, LayoutToken, LayoutTokenPatch, TypographyToken, TypographyTokenPatch,
 };
 pub use global::{ComponentAlgorithm, ComponentTheme, GlobalToken, ThemeConfig};
 pub use provider::{current, resolve, scoped, AntTheme};
@@ -22,4 +22,4 @@ pub use token::{
     AliasToken, AliasTokenPatch, MapToken, MapTokenPatch, Palettes, PresetPalette, SeedColor,
     SeedToken, SeedTokenPatch, TokenPatch,
 };
-pub use types::{CubicBezier, Decoration, LineType, Seconds, Shadow, ShadowList};
+pub use types::{CubicBezier, Decoration, LineType, Padding, Seconds, Shadow, ShadowList};

@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::color::Rgba;
 use super::global::GlobalToken;
 use super::token::{token_struct, SeedToken};
-use super::types::{Shadow, ShadowList};
+use super::types::{Padding, Shadow, ShadowList};
 
 token_struct! {
     /// Button 的 Component Token。
@@ -94,6 +94,92 @@ impl TypographyToken {
     /// antd `prepareComponentToken` 默认值。
     pub fn derive(_global: &GlobalToken) -> Self {
         Self::default()
+    }
+}
+
+token_struct! {
+    /// Divider 的 Component Token（对齐 antd `components/divider/style`）。
+    pub struct DividerToken => DividerTokenPatch {
+        /// 文本横向内间距（单位：em）。
+        pub text_padding_inline: f64 = 1.,
+        /// 标题与短边之间的距离比例（0～1）。
+        pub orientation_margin: f64 = 0.05,
+        /// 垂直分割线的横向外间距（单位：px）。
+        pub vertical_margin_inline: f64 = 8.,
+    }
+}
+
+token_struct! {
+    /// Layout 的 Component Token（对齐 antd `components/layout/style`）。
+    pub struct LayoutToken => LayoutTokenPatch {
+        /// 主体背景色。
+        pub body_bg: Rgba = Rgba::from_bytes(0xf5, 0xf5, 0xf5, 0xff),
+        /// Header 背景色。
+        pub header_bg: Rgba = Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+        /// Header 高度（px）。
+        pub header_height: f64 = 64.,
+        /// Header 内边距（CSS padding 简写，如 `"0 50px"`）。
+        pub header_padding: Padding = Padding::xy(0., 50.),
+        /// Header 文字颜色。
+        pub header_color: Rgba = Rgba::from_bytes(0, 0, 0, 0xe0),
+        /// Footer 背景色。
+        pub footer_bg: Rgba = Rgba::from_bytes(0xf5, 0xf5, 0xf5, 0xff),
+        /// Footer 内边距（CSS padding 简写，如 `"24px 50px"`）。
+        pub footer_padding: Padding = Padding::xy(24., 50.),
+        /// 深色 Sider 背景色。
+        pub sider_bg: Rgba = Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+        /// 深色 Sider 触发器背景色。
+        pub trigger_bg: Rgba = Rgba::from_bytes(0x00, 0x21, 0x40, 0xff),
+        /// Sider 触发器文字 / 图标颜色。
+        pub trigger_color: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// Sider 触发器高度（px）。
+        pub trigger_height: f64 = 48.,
+        /// 收起宽度为 0 时的触发器宽度（px）。
+        pub zero_trigger_width: f64 = 40.,
+        /// 收起宽度为 0 时的触发器高度（px）。
+        pub zero_trigger_height: f64 = 40.,
+        /// 亮色 Sider 背景色。
+        pub light_sider_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 亮色 Sider 触发器背景色。
+        pub light_trigger_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 亮色 Sider 触发器文字 / 图标颜色。
+        pub light_trigger_color: Rgba = Rgba::from_bytes(0, 0, 0, 0xe0),
+    }
+}
+
+impl LayoutToken {
+    /// antd `prepareComponentToken` 默认值派生。
+    pub fn derive(global: &GlobalToken) -> Self {
+        let map = &global.map;
+        let alias = &global.alias;
+        let padding_inline = map.control_height_lg * 1.25;
+        Self {
+            body_bg: map.color_bg_layout,
+            header_bg: Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+            header_height: map.control_height * 2.,
+            header_padding: Padding::xy(0., padding_inline),
+            header_color: map.color_text,
+            footer_bg: map.color_bg_layout,
+            footer_padding: Padding::xy(map.control_height_sm, padding_inline),
+            sider_bg: Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+            trigger_bg: Rgba::from_bytes(0x00, 0x21, 0x40, 0xff),
+            trigger_color: alias.color_text_light_solid,
+            trigger_height: map.control_height_lg + alias.margin_xxs * 2.,
+            zero_trigger_width: map.control_height_lg,
+            zero_trigger_height: map.control_height_lg,
+            light_sider_bg: map.color_bg_container,
+            light_trigger_bg: map.color_bg_container,
+            light_trigger_color: map.color_text,
+        }
+    }
+}
+
+impl DividerToken {
+    /// antd `prepareComponentToken` 默认值派生。
+    pub fn derive(global: &GlobalToken) -> Self {
+        let mut token = Self::default();
+        token.vertical_margin_inline = global.alias.margin_xs;
+        token
     }
 }
 
