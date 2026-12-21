@@ -4,8 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use super::algorithm::{self, Algorithm};
 use super::component_token::{
-    ButtonToken, ButtonTokenPatch, DividerToken, DividerTokenPatch, FloatButtonToken,
-    LayoutToken, LayoutTokenPatch, TypographyToken, TypographyTokenPatch,
+    AnchorToken, AnchorTokenPatch, BreadcrumbToken, BreadcrumbTokenPatch, ButtonToken,
+    ButtonTokenPatch, DividerToken, DividerTokenPatch, FloatButtonToken, LayoutToken,
+    LayoutTokenPatch, SplitterToken, SplitterTokenPatch, TypographyToken, TypographyTokenPatch,
 };
 use super::token::{AliasToken, MapToken, SeedToken, TokenPatch};
 
@@ -66,9 +67,18 @@ pub struct ComponentTheme {
     /// Divider 的组件 token 覆盖。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub divider: Option<DividerTokenPatch>,
+    /// Anchor 的组件 token 覆盖。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub anchor: Option<AnchorTokenPatch>,
+    /// Breadcrumb 的组件 token 覆盖。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub breadcrumb: Option<BreadcrumbTokenPatch>,
     /// Layout 的组件 token 覆盖。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub layout: Option<LayoutTokenPatch>,
+    /// Splitter 的组件 token 覆盖。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub splitter: Option<SplitterTokenPatch>,
     /// 组件级算法（antd 默认不派生，纯覆盖）。
     pub algorithm: ComponentAlgorithm,
 }
@@ -175,6 +185,32 @@ impl GlobalToken {
         derived
     }
 
+    /// 解析 Anchor 的组件 token（组件级覆盖 > 派生值）。
+    pub fn anchor_token(&self, config: &ThemeConfig) -> AnchorToken {
+        let component = config.components.get("Anchor");
+        let scoped = component
+            .filter(|c| c.algorithm == ComponentAlgorithm::Inherit)
+            .map(|c| self.with_patch(config, c));
+        let mut derived = AnchorToken::derive(scoped.as_ref().unwrap_or(self));
+        if let Some(patch) = component.and_then(|c| c.anchor.as_ref()) {
+            patch.apply(&mut derived);
+        }
+        derived
+    }
+
+    /// 解析 Breadcrumb 的组件 token（组件级覆盖 > 派生值）。
+    pub fn breadcrumb_token(&self, config: &ThemeConfig) -> BreadcrumbToken {
+        let component = config.components.get("Breadcrumb");
+        let scoped = component
+            .filter(|c| c.algorithm == ComponentAlgorithm::Inherit)
+            .map(|c| self.with_patch(config, c));
+        let mut derived = BreadcrumbToken::derive(scoped.as_ref().unwrap_or(self));
+        if let Some(patch) = component.and_then(|c| c.breadcrumb.as_ref()) {
+            patch.apply(&mut derived);
+        }
+        derived
+    }
+
     /// 解析 Layout 的组件 token（组件级覆盖 > 派生值）。
     pub fn layout_token(&self, config: &ThemeConfig) -> LayoutToken {
         let component = config.components.get("Layout");
@@ -184,6 +220,19 @@ impl GlobalToken {
         let mut derived = LayoutToken::derive(scoped.as_ref().unwrap_or(self));
         if let Some(patch) = component.and_then(|c| c.layout.as_ref()) {
             patch.apply(&mut derived);
+        }
+        derived
+    }
+
+    /// 解析 Splitter 的组件 token（组件级覆盖 > 派生值）。
+    pub fn splitter_token(&self, config: &ThemeConfig) -> SplitterToken {
+        let component = config.components.get("Splitter");
+        let scoped = component
+            .filter(|c| c.algorithm == ComponentAlgorithm::Inherit)
+            .map(|c| self.with_patch(config, c));
+        let mut derived = SplitterToken::derive(scoped.as_ref().unwrap_or(self));
+        if let Some(patch) = component.and_then(|c| c.splitter.as_ref()) {
+            patch.apply_to(&mut derived);
         }
         derived
     }

@@ -1,5 +1,7 @@
 //! Demo：仿 antd 组件站 —— 左侧组件列表 + 组件页（Button / FloatButton）。
 
+mod anchor;
+mod breadcrumb;
 mod button;
 mod divider;
 mod flex;
@@ -9,6 +11,8 @@ mod icons;
 mod layout;
 mod masonry;
 mod sidebar;
+mod space;
+mod splitter;
 mod theme_switch;
 mod typography;
 
@@ -71,7 +75,7 @@ pub(crate) fn antd_scrollbar(handle: &ScrollHandle, token: &Arc<GlobalToken>) ->
 
 #[derive(Default)]
 struct DemoView {
-    /// 0 = Button, 1 = FloatButton, 2 = Icon, 3 = Typography, 4 = Divider, 5 = Flex, 6 = Grid, 7 = Layout, 8 = Masonry
+    /// 0 = Button, 1 = FloatButton, 2 = Icon, 3 = Typography, 4 = Divider, 5 = Flex, 6 = Grid, 7 = Layout, 8 = Masonry, 9 = Space, 10 = Splitter, 11 = Anchor, 12 = Breadcrumb
     page: usize,
     /// 0 = 默认, 1 = 暗色, 2 = 紧凑
     mode: usize,
@@ -86,6 +90,14 @@ struct DemoView {
     layout_state: layout::PageState,
     /// Masonry 示例页的交互状态（动态条目、持续更新高度）。
     masonry_state: masonry::PageState,
+    /// Space 示例页的交互状态（间距大小、行内换行单列开关）。
+    space_state: space::PageState,
+    /// Splitter 示例页的交互状态（受控尺寸、折叠动画、图标模式）。
+    splitter_state: splitter::PageState,
+    /// Anchor 示例页的交互状态（各示例滚动句柄、回调记录、自定义高亮开关）。
+    anchor_state: anchor::PageState,
+    /// Breadcrumb 示例页的交互状态（点击 / 菜单回调记录）。
+    breadcrumb_state: breadcrumb::PageState,
 }
 
 impl DemoView {
@@ -120,6 +132,10 @@ impl Render for DemoView {
             6 => grid::page(&token, viewport_width).into_any_element(),
             7 => layout::page(&token, &self.layout_state, viewport_width, cx).into_any_element(),
             8 => masonry::page(&token, &self.masonry_state, viewport_width, cx).into_any_element(),
+            9 => space::page(&token, &self.space_state, cx).into_any_element(),
+            10 => splitter::page(&token, &self.splitter_state, cx).into_any_element(),
+            11 => anchor::page(&token, &self.anchor_state, cx).into_any_element(),
+            12 => breadcrumb::page(&token, &self.breadcrumb_state, cx).into_any_element(),
             _ => grid::page(&token, viewport_width).into_any_element(),
         };
 

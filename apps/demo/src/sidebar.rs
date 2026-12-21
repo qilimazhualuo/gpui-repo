@@ -88,6 +88,10 @@ pub fn sidebar(
                         {menu_item("Grid 栅格布局", page == 6, 6, cx, token).into_any_element()}
                         {menu_item("Layout 布局", page == 7, 7, cx, token).into_any_element()}
                         {menu_item("Masonry 瀑布流", page == 8, 8, cx, token).into_any_element()}
+                        {menu_item("Space 间距", page == 9, 9, cx, token).into_any_element()}
+                        {menu_item("Splitter 分隔面板", page == 10, 10, cx, token).into_any_element()}
+                        {menu_item("Anchor 锚点", page == 11, 11, cx, token).into_any_element()}
+                        {menu_item("Breadcrumb 面包屑", page == 12, 12, cx, token).into_any_element()}
                     </div>
                     {antd_scrollbar(scroll_handle, token).into_any_element()}
                 </div>

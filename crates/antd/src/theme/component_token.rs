@@ -183,6 +183,102 @@ impl DividerToken {
     }
 }
 
+token_struct! {
+    /// Anchor 的 Component Token（对齐 antd `components/anchor/style`）。
+    pub struct AnchorToken => AnchorTokenPatch {
+        /// 链接纵向内间距（px）。
+        pub link_padding_block: f64 = 4.,
+        /// 链接横向内间距 / 缩进（px）。
+        pub link_padding_inline_start: f64 = 16.,
+    }
+}
+
+impl AnchorToken {
+    /// antd `prepareComponentToken` 默认值派生。
+    pub fn derive(global: &GlobalToken) -> Self {
+        Self {
+            link_padding_block: global.alias.padding_xxs,
+            link_padding_inline_start: global.alias.padding,
+        }
+    }
+}
+
+token_struct! {
+    /// Breadcrumb 的 Component Token（对齐 antd `components/breadcrumb/style`）。
+    pub struct BreadcrumbToken => BreadcrumbTokenPatch {
+        /// 面包屑项文字颜色。
+        pub item_color: Rgba = Rgba::from_bytes(0, 0, 0, 0x73),
+        /// 图标大小（px）。
+        pub icon_font_size: f64 = 14.,
+        /// 链接文字颜色。
+        pub link_color: Rgba = Rgba::from_bytes(0, 0, 0, 0x73),
+        /// 链接悬浮文字颜色。
+        pub link_hover_color: Rgba = Rgba::from_bytes(0, 0, 0, 0xe0),
+        /// 最后一项文字颜色。
+        pub last_item_color: Rgba = Rgba::from_bytes(0, 0, 0, 0xe0),
+        /// 分隔符外间距（px）。
+        pub separator_margin: f64 = 8.,
+        /// 分隔符颜色。
+        pub separator_color: Rgba = Rgba::from_bytes(0, 0, 0, 0x73),
+    }
+}
+
+impl BreadcrumbToken {
+    /// antd `prepareComponentToken` 默认值派生。
+    pub fn derive(global: &GlobalToken) -> Self {
+        Self {
+            item_color: global.alias.color_text_description,
+            icon_font_size: global.map.font_size,
+            link_color: global.alias.color_text_description,
+            link_hover_color: global.map.color_text,
+            last_item_color: global.map.color_text,
+            separator_margin: global.alias.margin_xs,
+            separator_color: global.alias.color_text_description,
+        }
+    }
+}
+
+token_struct! {
+    /// Splitter 的 Component Token（对齐 antd `components/splitter/style`）。
+    pub struct SplitterToken => SplitterTokenPatch {
+        /// 拖拽标识元素大小（deprecated，取 resizeSpinnerSize）。
+        pub resize_spinner_size: f64 = 20.,
+        /// 拖拽标识元素大小。
+        pub split_bar_draggable_size: f64 = 20.,
+        /// 拖拽元素显示大小。
+        pub split_bar_size: f64 = 2.,
+        /// 拖拽触发区域大小。
+        pub split_trigger_size: f64 = 6.,
+    }
+}
+
+impl SplitterToken {
+    /// antd `prepareComponentToken` 默认值派生。
+    pub fn derive(_global: &GlobalToken) -> Self {
+        Self::default()
+    }
+}
+
+impl SplitterTokenPatch {
+    /// 应用 patch 并处理 `splitBarDraggableSize ?? resizeSpinnerSize` 联动。
+    pub fn apply_to(&self, target: &mut SplitterToken) {
+        if let Some(v) = &self.resize_spinner_size {
+            target.resize_spinner_size = *v;
+        }
+        if let Some(v) = &self.split_bar_size {
+            target.split_bar_size = *v;
+        }
+        if let Some(v) = &self.split_trigger_size {
+            target.split_trigger_size = *v;
+        }
+        if let Some(v) = &self.split_bar_draggable_size {
+            target.split_bar_draggable_size = *v;
+        } else {
+            target.split_bar_draggable_size = target.resize_spinner_size;
+        }
+    }
+}
+
 impl ButtonToken {
     /// antd `prepareComponentToken`：由全局 token 派生 Button 默认 token。
     pub fn derive(global: &GlobalToken) -> Self {

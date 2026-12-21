@@ -13,8 +13,10 @@ pub mod types;
 pub use algorithm::Algorithm;
 pub use color::Rgba;
 pub use component_token::{
-    ButtonToken, ButtonTokenPatch, DividerToken, DividerTokenPatch, FloatButtonToken,
-    FloatButtonTokenPatch, LayoutToken, LayoutTokenPatch, TypographyToken, TypographyTokenPatch,
+    AnchorToken, AnchorTokenPatch, BreadcrumbToken, BreadcrumbTokenPatch, ButtonToken,
+    ButtonTokenPatch, DividerToken, DividerTokenPatch, FloatButtonToken, FloatButtonTokenPatch,
+    LayoutToken, LayoutTokenPatch, SplitterToken, SplitterTokenPatch, TypographyToken,
+    TypographyTokenPatch,
 };
 pub use global::{ComponentAlgorithm, ComponentTheme, GlobalToken, ThemeConfig};
 pub use provider::{current, resolve, scoped, AntTheme};
