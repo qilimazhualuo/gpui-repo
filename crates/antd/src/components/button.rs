@@ -242,6 +242,11 @@ impl Button {
         self.size = ButtonSize::Small;
         self
     }
+    /// 显式设置按钮尺寸。
+    pub fn size(mut self, size: ButtonSize) -> Self {
+        self.size = size;
+        self
+    }
     pub fn disabled(mut self) -> Self {
         self.disabled = true;
         self

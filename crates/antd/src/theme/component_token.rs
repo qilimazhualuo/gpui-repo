@@ -279,6 +279,27 @@ impl SplitterTokenPatch {
     }
 }
 
+
+token_struct! {
+    /// Dropdown 的 Component Token（对齐 antd `components/dropdown/style`）。
+    pub struct DropdownToken => DropdownTokenPatch {
+        /// 下拉菜单纵向内边距（px，对应 antd `paddingBlock`）。
+        pub padding_block: f64 = 5.,
+        /// 下拉菜单 z-index（对应 antd `zIndexPopup`）。
+        pub z_index_popup: f64 = 1050.,
+    }
+}
+
+impl DropdownToken {
+    /// antd `prepareComponentToken` 默认值派生。
+    pub fn derive(global: &GlobalToken) -> Self {
+        Self {
+            padding_block: 5.,
+            z_index_popup: global.seed.z_index_popup_base as f64 + 50.,
+        }
+    }
+}
+
 impl ButtonToken {
     /// antd `prepareComponentToken`：由全局 token 派生 Button 默认 token。
     pub fn derive(global: &GlobalToken) -> Self {

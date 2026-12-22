@@ -5,8 +5,9 @@ use serde::{Deserialize, Serialize};
 use super::algorithm::{self, Algorithm};
 use super::component_token::{
     AnchorToken, AnchorTokenPatch, BreadcrumbToken, BreadcrumbTokenPatch, ButtonToken,
-    ButtonTokenPatch, DividerToken, DividerTokenPatch, FloatButtonToken, LayoutToken,
-    LayoutTokenPatch, SplitterToken, SplitterTokenPatch, TypographyToken, TypographyTokenPatch,
+    ButtonTokenPatch, DividerToken, DividerTokenPatch, DropdownToken, DropdownTokenPatch,
+    FloatButtonToken, LayoutToken, LayoutTokenPatch, SplitterToken, SplitterTokenPatch,
+    TypographyToken, TypographyTokenPatch,
 };
 use super::token::{AliasToken, MapToken, SeedToken, TokenPatch};
 
@@ -73,6 +74,9 @@ pub struct ComponentTheme {
     /// Breadcrumb 的组件 token 覆盖。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub breadcrumb: Option<BreadcrumbTokenPatch>,
+    /// Dropdown 的组件 token 覆盖。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dropdown: Option<DropdownTokenPatch>,
     /// Layout 的组件 token 覆盖。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub layout: Option<LayoutTokenPatch>,
@@ -206,6 +210,19 @@ impl GlobalToken {
             .map(|c| self.with_patch(config, c));
         let mut derived = BreadcrumbToken::derive(scoped.as_ref().unwrap_or(self));
         if let Some(patch) = component.and_then(|c| c.breadcrumb.as_ref()) {
+            patch.apply(&mut derived);
+        }
+        derived
+    }
+
+    /// 解析 Dropdown 的组件 token（组件级覆盖 > 派生值）。
+    pub fn dropdown_token(&self, config: &ThemeConfig) -> DropdownToken {
+        let component = config.components.get("Dropdown");
+        let scoped = component
+            .filter(|c| c.algorithm == ComponentAlgorithm::Inherit)
+            .map(|c| self.with_patch(config, c));
+        let mut derived = DropdownToken::derive(scoped.as_ref().unwrap_or(self));
+        if let Some(patch) = component.and_then(|c| c.dropdown.as_ref()) {
             patch.apply(&mut derived);
         }
         derived

@@ -3,7 +3,9 @@
 mod anchor;
 mod breadcrumb;
 mod button;
+mod catalog;
 mod divider;
+mod dropdown;
 mod flex;
 mod float_button;
 mod grid;
@@ -14,6 +16,7 @@ mod sidebar;
 mod space;
 mod splitter;
 mod theme_switch;
+mod todo;
 mod typography;
 
 use std::sync::Arc;
@@ -75,8 +78,8 @@ pub(crate) fn antd_scrollbar(handle: &ScrollHandle, token: &Arc<GlobalToken>) ->
 
 #[derive(Default)]
 struct DemoView {
-    /// 0 = Button, 1 = FloatButton, 2 = Icon, 3 = Typography, 4 = Divider, 5 = Flex, 6 = Grid, 7 = Layout, 8 = Masonry, 9 = Space, 10 = Splitter, 11 = Anchor, 12 = Breadcrumb
-    page: usize,
+    /// 当前组件页的目录 key（见 `catalog`），默认 Button。
+    page: Option<&'static str>,
     /// 0 = 默认, 1 = 暗色, 2 = 紧凑
     mode: usize,
     scroll_handle: ScrollHandle,
@@ -98,6 +101,8 @@ struct DemoView {
     anchor_state: anchor::PageState,
     /// Breadcrumb 示例页的交互状态（点击 / 菜单回调记录）。
     breadcrumb_state: breadcrumb::PageState,
+    /// Dropdown 示例页的交互状态（回调记录、受控状态、选中项）。
+    dropdown_state: dropdown::PageState,
 }
 
 impl DemoView {
@@ -120,28 +125,36 @@ impl Render for DemoView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let token = theme::current(cx);
         let viewport_width = f32::from(window.viewport_size().width);
+        let current_page = self.page.unwrap_or("button");
+        let current_entry =
+            catalog::entry(current_page).unwrap_or(&catalog::CATEGORIES[0].items[0]);
 
         // —— 当前组件页（需要 &mut cx，先于 sidebar 构造以规避借用重叠） ——
-        let page_content = match self.page {
-            0 => button::page(&token, &self.button_state, cx).into_any_element(),
-            1 => float_button::page(&token).into_any_element(),
-            2 => icons::page(&token).into_any_element(),
-            3 => typography::page(&token).into_any_element(),
-            4 => divider::page(&token).into_any_element(),
-            5 => flex::page(&token, &self.flex_state, cx).into_any_element(),
-            6 => grid::page(&token, viewport_width).into_any_element(),
-            7 => layout::page(&token, &self.layout_state, viewport_width, cx).into_any_element(),
-            8 => masonry::page(&token, &self.masonry_state, viewport_width, cx).into_any_element(),
-            9 => space::page(&token, &self.space_state, cx).into_any_element(),
-            10 => splitter::page(&token, &self.splitter_state, cx).into_any_element(),
-            11 => anchor::page(&token, &self.anchor_state, cx).into_any_element(),
-            12 => breadcrumb::page(&token, &self.breadcrumb_state, cx).into_any_element(),
-            _ => grid::page(&token, viewport_width).into_any_element(),
+        let page_content = if !current_entry.implemented {
+            todo::page(current_entry, &token).into_any_element()
+        } else {
+            match current_entry.key {
+                "button" => button::page(&token, &self.button_state, cx).into_any_element(),
+                "float-button" => float_button::page(&token).into_any_element(),
+                "icon" => icons::page(&token).into_any_element(),
+                "typography" => typography::page(&token).into_any_element(),
+                "divider" => divider::page(&token).into_any_element(),
+                "flex" => flex::page(&token, &self.flex_state, cx).into_any_element(),
+                "grid" => grid::page(&token, viewport_width).into_any_element(),
+                "layout" => layout::page(&token, &self.layout_state, viewport_width, cx).into_any_element(),
+                "masonry" => masonry::page(&token, &self.masonry_state, viewport_width, cx).into_any_element(),
+                "space" => space::page(&token, &self.space_state, cx).into_any_element(),
+                "splitter" => splitter::page(&token, &self.splitter_state, cx).into_any_element(),
+                "anchor" => anchor::page(&token, &self.anchor_state, cx).into_any_element(),
+                "breadcrumb" => breadcrumb::page(&token, &self.breadcrumb_state, cx).into_any_element(),
+                "dropdown" => dropdown::page(&token, &self.dropdown_state, cx).into_any_element(),
+                _ => todo::page(current_entry, &token).into_any_element(),
+            }
         };
 
         // —— 左侧导航 ——
         let sidebar = sidebar::sidebar(
-            self.page,
+            current_entry.key,
             self.mode,
             cx,
             &token,

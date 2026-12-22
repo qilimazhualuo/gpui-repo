@@ -68,7 +68,15 @@
   - 新增 `BreadcrumbToken` / `BreadcrumbTokenPatch` 组件 Token（`itemColor`、`iconFontSize`、`linkColor`、`linkHoverColor`、`lastItemColor`、`separatorMargin`、`separatorColor`），接入 `ThemeConfig.components["Breadcrumb"]` 与 `GlobalToken::breadcrumb_token`，并支持单组件 `component_token` 覆盖。
   - 已在 `crates/antd/src/components/mod.rs` 导出 `breadcrumb` 模块，导出 `Breadcrumb`、`BreadcrumbItem`、`BreadcrumbItemType`、`BreadcrumbTitle`、`BreadcrumbSeparator`、`BreadcrumbMenu`、`BreadcrumbMenuItem`。
   - `apps/demo/src/breadcrumb.rs`：基础用法（含 onClick 回调记录）/ 带图标（HomeOutlined / UserOutlined / DashboardOutlined）/ 分隔符（文本 + separator_with 自定义元素）/ 分隔符组件（type = separator）/ 带参数（params 文本替换 + path 路径拼接）/ 带下拉菜单（Popover 菜单 + 菜单项回调）/ 组件 Token，已接入侧边栏与路由（page 12）。
-- Demo 页面布局/侧边栏/主题切换基础结构；当前可用页面：0 Button、1 FloatButton、2 Icon、3 Typography、4 Divider、5 Flex、6 Grid、7 Layout、8 Masonry、9 Space、10 Splitter、11 Anchor、12 Breadcrumb。
+- `antd::Dropdown` 下拉菜单组件与 demo 页面：
+  - `crates/antd/src/components/dropdown.rs`：对齐 antd Dropdown / Dropdown.Button API —— `Dropdown`（`items` / `item` / `menu` / `with_items`、`placement` 12 种弹出方位、`arrow` 与 `arrow_point_at_center`、`trigger` / `triggers`（Click / Hover / ContextMenu 可组合）、受控 `open` 与非受控 `default_open`、`on_open_change(event)`（`open` + `source`: Trigger / Menu）、`disabled`、`destroy_on_hidden`、`theme` / `component_token`、`instance_key`、`child` / `trigger_element` / `trigger_with`、支持 `Styled`）、`DropdownMenuItem`（文本 / 自定义元素标签、`icon`、`extra` / `extra_element`、`danger`、`disabled`、`selected`、`divider`、`group`、嵌套 `children` 子菜单、`on_click`）、`DropdownMenu`、`DropdownPlacement`、`DropdownTrigger`、`DropdownOpenSource`、`DropdownOpenChangeEvent` 与 `DropdownButton`（复用 Button，支持 loading / danger / 尺寸 / 变体 / on_click 转发）。
+  - 实现基于 `gpui::base::Popover`：关闭即不渲染内容；hover 触发带 100ms 延迟关闭与 generation 防抖，确保指针从触发元素移入菜单面板不误关闭；点击菜单项后关闭并回调 `onOpenChange(source = menu)`；子菜单通过嵌套 Popover 在右侧展开并支持多级路径。
+  - 视觉：面板使用 `colorBgElevated` / `colorBorderSecondary` / `borderRadiusLG` / `boxShadowSecondary`，纵向内边距取 `DropdownToken.padding_block`；菜单项支持 `controlItemBgHover` 悬浮态、选中态 `colorPrimaryBg` / `colorPrimaryText`、危险项 `colorErrorText` / `colorErrorTextHover`、禁用项 `colorTextDisabled`；箭头按 placement 方位对齐并支持指向中心。
+  - 新增 `DropdownToken` / `DropdownTokenPatch` 组件 Token（`paddingBlock`、`zIndexPopup`，默认 `5` / `seed.zIndexPopupBase + 50`），接入 `ThemeConfig.components["Dropdown"]` 与 `GlobalToken::dropdown_token`，并支持单组件 `component_token` 覆盖。
+  - 已在 `crates/antd/src/components/mod.rs` 导出 `dropdown` 模块；`crates/antd/src/components/button.rs` 补充 `Button::size(ButtonSize)` 供 DropdownButton 尺寸转发。
+  - `crates/antd/src/components/dropdown.rs` 单元测试：placement→GPUI Anchor 映射、箭头方位与对齐、Dropdown 默认值与 builder、菜单项 / 菜单转换、实例 ID 稳定性、DropdownButton 配置转发、Dropdown Token 默认 / patch / serde、左右两侧 Top / Bottom 对齐内边距、子菜单路径前缀判定、阴影转换（10 项）。
+  - `apps/demo/src/dropdown.rs`：基础用法 / 弹出位置（12 方位）/ 箭头 / 触发方式（click / hover / contextMenu）/ 点击事件（onOpenChange 记录）/ 菜单项状态（danger / disabled / divider / extra）/ 图标与自定义内容 / 多级子菜单 / 分组 / 可选中 / 受控 open / DropdownButton（含 loading / danger）/ 组件 Token，已接入侧边栏与路由（`dropdown`）。
+- Demo 页面布局/侧边栏/主题切换基础结构；侧边栏按 antd 官网「组件总览」分为通用 / 布局 / 导航 / 数据录入 / 数据展示 / 反馈 / 其他，列出完整组件清单（见 `apps/demo/src/catalog.rs`），未实现组件点击后显示 TODO 占位页（`apps/demo/src/todo.rs`）。当前已有实现页面：Button、FloatButton、Icon、Typography、Divider、Flex、Grid、Layout、Masonry、Space、Splitter、Anchor、Breadcrumb、Dropdown。
 - Typography 主题 token 管线：
   - `crates/antd/src/theme/component_token.rs`：`TypographyToken`、`TypographyTokenPatch`
   - `crates/antd/src/theme/global.rs`：`ComponentTheme.typography`、`GlobalToken::typography_token`
@@ -100,6 +108,7 @@
 - [x] `cargo test -p antd splitter`
 - [x] `cargo test -p antd anchor`
 - [x] `cargo test -p antd breadcrumb`
+- [x] `cargo test -p antd dropdown`
 - [x] Typography 页面已接入侧边栏与路由
 - [x] Divider 页面已接入侧边栏与路由
 - [x] Flex 页面已接入侧边栏与路由
@@ -110,4 +119,5 @@
 - [x] Splitter 页面已接入侧边栏与路由
 - [x] Anchor 页面已接入侧边栏与路由
 - [x] Breadcrumb 页面已接入侧边栏与路由
-- [ ] 运行 demo，检查 Typography / Divider / Flex / Grid / Layout / Masonry / Space / Splitter / Anchor / Breadcrumb 页面在亮色/暗色/紧凑主题下的显示
+- [x] Dropdown 页面已接入侧边栏与路由
+- [ ] 运行 demo，检查 Typography / Divider / Flex / Grid / Layout / Masonry / Space / Splitter / Anchor / Breadcrumb / Dropdown 页面在亮色/暗色/紧凑主题下的显示
