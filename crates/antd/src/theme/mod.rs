@@ -15,8 +15,9 @@ pub use color::Rgba;
 pub use component_token::{
     AnchorToken, AnchorTokenPatch, BreadcrumbToken, BreadcrumbTokenPatch, ButtonToken,
     ButtonTokenPatch, DividerToken, DividerTokenPatch, DropdownToken, DropdownTokenPatch,
-    FloatButtonToken, FloatButtonTokenPatch, LayoutToken, LayoutTokenPatch, SplitterToken,
-    SplitterTokenPatch, TypographyToken, TypographyTokenPatch,
+    FloatButtonToken, FloatButtonTokenPatch, LayoutToken, LayoutTokenPatch, MenuToken,
+    MenuTokenPatch, PaginationToken, PaginationTokenPatch, SplitterToken, SplitterTokenPatch,
+    TypographyToken, TypographyTokenPatch,
 };
 pub use global::{ComponentAlgorithm, ComponentTheme, GlobalToken, ThemeConfig};
 pub use provider::{current, resolve, scoped, AntTheme};

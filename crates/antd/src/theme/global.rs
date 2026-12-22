@@ -6,8 +6,8 @@ use super::algorithm::{self, Algorithm};
 use super::component_token::{
     AnchorToken, AnchorTokenPatch, BreadcrumbToken, BreadcrumbTokenPatch, ButtonToken,
     ButtonTokenPatch, DividerToken, DividerTokenPatch, DropdownToken, DropdownTokenPatch,
-    FloatButtonToken, LayoutToken, LayoutTokenPatch, SplitterToken, SplitterTokenPatch,
-    TypographyToken, TypographyTokenPatch,
+    FloatButtonToken, LayoutToken, LayoutTokenPatch, MenuToken, MenuTokenPatch, PaginationToken,
+    PaginationTokenPatch, SplitterToken, SplitterTokenPatch, TypographyToken, TypographyTokenPatch,
 };
 use super::token::{AliasToken, MapToken, SeedToken, TokenPatch};
 
@@ -77,6 +77,12 @@ pub struct ComponentTheme {
     /// Dropdown 的组件 token 覆盖。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dropdown: Option<DropdownTokenPatch>,
+    /// Menu 的组件 token 覆盖。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub menu: Option<MenuTokenPatch>,
+    /// Pagination 的组件 token 覆盖。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pagination: Option<PaginationTokenPatch>,
     /// Layout 的组件 token 覆盖。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub layout: Option<LayoutTokenPatch>,
@@ -223,6 +229,32 @@ impl GlobalToken {
             .map(|c| self.with_patch(config, c));
         let mut derived = DropdownToken::derive(scoped.as_ref().unwrap_or(self));
         if let Some(patch) = component.and_then(|c| c.dropdown.as_ref()) {
+            patch.apply(&mut derived);
+        }
+        derived
+    }
+
+    /// 解析 Menu 的组件 token（组件级覆盖 > 派生值）。
+    pub fn menu_token(&self, config: &ThemeConfig) -> MenuToken {
+        let component = config.components.get("Menu");
+        let scoped = component
+            .filter(|c| c.algorithm == ComponentAlgorithm::Inherit)
+            .map(|c| self.with_patch(config, c));
+        let mut derived = MenuToken::derive(scoped.as_ref().unwrap_or(self));
+        if let Some(patch) = component.and_then(|c| c.menu.as_ref()) {
+            patch.apply(&mut derived);
+        }
+        derived
+    }
+
+    /// 解析 Pagination 的组件 token（组件级覆盖 > 派生值）。
+    pub fn pagination_token(&self, config: &ThemeConfig) -> PaginationToken {
+        let component = config.components.get("Pagination");
+        let scoped = component
+            .filter(|c| c.algorithm == ComponentAlgorithm::Inherit)
+            .map(|c| self.with_patch(config, c));
+        let mut derived = PaginationToken::derive(scoped.as_ref().unwrap_or(self));
+        if let Some(patch) = component.and_then(|c| c.pagination.as_ref()) {
             patch.apply(&mut derived);
         }
         derived

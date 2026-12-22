@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use super::color::Rgba;
 use super::global::GlobalToken;
 use super::token::{token_struct, SeedToken};
-use super::types::{Padding, Shadow, ShadowList};
+use super::types::{Padding, Seconds, Shadow, ShadowList};
 
 token_struct! {
     /// Button 的 Component Token。
@@ -296,6 +296,244 @@ impl DropdownToken {
         Self {
             padding_block: 5.,
             z_index_popup: global.seed.z_index_popup_base as f64 + 50.,
+        }
+    }
+}
+
+token_struct! {
+    /// Menu 的 Component Token（对齐 antd `components/menu/style`）。
+    pub struct MenuToken => MenuTokenPatch {
+        /// 弹出菜单层级。
+        pub z_index_popup: f64 = 1050.,
+        /// 弹出子菜单最小宽度（px）。
+        pub dropdown_width: f64 = 160.,
+        /// 菜单项文字颜色。
+        pub item_color: Rgba = Rgba::from_bytes(0, 0, 0, 0xe0),
+        /// 菜单背景色。
+        pub item_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 展开的子菜单背景色。
+        pub sub_menu_item_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 菜单项悬浮文字颜色。
+        pub item_hover_color: Rgba = Rgba::from_bytes(0x16, 0x77, 0xff, 0xff),
+        /// 菜单项悬浮背景色。
+        pub item_hover_bg: Rgba = Rgba::from_bytes(0, 0, 0, 0x0a),
+        /// 菜单项激活背景色。
+        pub item_active_bg: Rgba = Rgba::from_bytes(0xe6, 0xf4, 0xff, 0xff),
+        /// 菜单项选中文字颜色。
+        pub item_selected_color: Rgba = Rgba::from_bytes(0x16, 0x77, 0xff, 0xff),
+        /// 菜单项选中背景色。
+        pub item_selected_bg: Rgba = Rgba::from_bytes(0xe6, 0xf4, 0xff, 0xff),
+        /// 禁用且选中菜单项的背景色。
+        pub item_active_bg_disabled: Rgba = Rgba::from_bytes(0, 0, 0, 0x26),
+        /// 禁用且选中菜单项的文字颜色。
+        pub item_active_color_disabled: Rgba = Rgba::from_bytes(0, 0, 0, 0x40),
+        /// 菜单项高度（px）。
+        pub item_height: f64 = 40.,
+        /// 菜单项横向外边距（px）。
+        pub item_margin_inline: f64 = 4.,
+        /// 菜单项纵向外边距（px）。
+        pub item_margin_block: f64 = 4.,
+        /// 菜单项圆角（px）。
+        pub item_border_radius: f64 = 8.,
+        /// 弹出子菜单项圆角（px）。
+        pub sub_menu_item_border_radius: f64 = 4.,
+        /// 水平菜单项圆角（px）。
+        pub horizontal_item_border_radius: f64 = 0.,
+        /// 水平菜单选中文字颜色。
+        pub horizontal_item_selected_color: Rgba = Rgba::from_bytes(0x16, 0x77, 0xff, 0xff),
+        /// 水平菜单选中背景色。
+        pub horizontal_item_selected_bg: Rgba = Rgba::new(0., 0., 0., 0.),
+        /// 水平菜单悬浮背景色。
+        pub horizontal_item_hover_bg: Rgba = Rgba::new(0., 0., 0., 0.),
+        /// 水平菜单行高（px）。
+        pub horizontal_line_height: f64 = 46.,
+        /// 水平菜单项内边距。
+        pub horizontal_item_padding: Padding = Padding::xy(0., 20.),
+        /// 水平菜单项外边距。
+        pub horizontal_item_margin: Padding = Padding::xy(0., 0.),
+        /// 水平菜单项高度（px）。
+        pub horizontal_item_height: f64 = 46.,
+        /// 图标大小（px）。
+        pub icon_size: f64 = 14.,
+        /// 图标与文字间距（px）。
+        pub icon_margin_inline_end: f64 = 8.,
+        /// 折叠时图标大小（px）。
+        pub collapsed_icon_size: f64 = 16.,
+        /// 折叠时菜单宽度（px）。
+        pub collapsed_width: f64 = 80.,
+        /// 折叠时图标与文字间距（px）。
+        pub collapsed_margin_inline_end: f64 = 12.,
+        /// 分组标题颜色。
+        pub group_title_color: Rgba = Rgba::from_bytes(0, 0, 0, 0x73),
+        /// 分组标题字号（px）。
+        pub group_title_font_size: f64 = 14.,
+        /// 分组标题行高（相对字号倍数）。
+        pub group_title_line_height: f64 = 22. / 14.,
+        /// 分组标题内边距。
+        pub group_title_padding: Padding = Padding::xy(8., 16.),
+        /// 菜单项横向内边距（px）。
+        pub item_padding_inline: f64 = 16.,
+        /// 子菜单项横向内边距（px）。
+        pub sub_menu_item_padding_inline: f64 = 20.,
+        /// 内嵌菜单每级缩进（px）。
+        pub inline_indent: f64 = 24.,
+        /// 展开 / 收起动效时长。
+        pub motion_duration: Seconds = Seconds(0.2),
+        /// 弹出菜单背景色。
+        pub popup_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 水平菜单活动指示条宽度（px）。
+        pub active_bar_width: f64 = 2.,
+        /// 水平菜单活动指示条边框宽度（px）。
+        pub active_bar_border_width: f64 = 1.,
+        /// 水平菜单活动指示条颜色。
+        pub active_bar_color: Rgba = Rgba::from_bytes(0x16, 0x77, 0xff, 0xff),
+        /// 暗色主题菜单项文字颜色。
+        pub dark_item_color: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 暗色主题菜单背景色。
+        pub dark_item_bg: Rgba = Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+        /// 暗色主题展开子菜单背景色。
+        pub dark_sub_menu_item_bg: Rgba = Rgba::from_bytes(0x00, 0x0c, 0x17, 0xff),
+        /// 暗色主题菜单项悬浮文字颜色。
+        pub dark_item_hover_color: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 暗色主题菜单项悬浮背景色。
+        pub dark_item_hover_bg: Rgba = Rgba::new(0., 0., 0., 0.),
+        /// 暗色主题菜单项选中文字颜色。
+        pub dark_item_selected_color: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 暗色主题菜单项选中背景色。
+        pub dark_item_selected_bg: Rgba = Rgba::from_bytes(0x16, 0x77, 0xff, 0xff),
+        /// 暗色主题弹出菜单背景色。
+        pub dark_popup_bg: Rgba = Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+        /// 暗色主题分组标题颜色。
+        pub dark_group_title_color: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xa6),
+    }
+}
+
+impl MenuToken {
+    /// antd `prepareComponentToken` 默认值派生。
+    pub fn derive(global: &GlobalToken) -> Self {
+        let map = &global.map;
+        let alias = &global.alias;
+        let seed = &global.seed;
+        let transparent = Rgba::new(0., 0., 0., 0.);
+        Self {
+            z_index_popup: seed.z_index_popup_base as f64 + 50.,
+            dropdown_width: 160.,
+            item_color: map.color_text,
+            item_bg: map.color_bg_container,
+            sub_menu_item_bg: map.color_bg_container,
+            item_hover_color: map.color_primary,
+            item_hover_bg: alias.control_item_bg_hover,
+            item_active_bg: alias.control_item_bg_active,
+            item_selected_color: map.color_primary,
+            item_selected_bg: alias.control_item_bg_active,
+            item_active_bg_disabled: alias.control_item_bg_active_disabled,
+            item_active_color_disabled: alias.color_text_disabled,
+            item_height: 40.,
+            item_margin_inline: alias.margin_xxs,
+            item_margin_block: 4.,
+            item_border_radius: map.border_radius_lg,
+            sub_menu_item_border_radius: map.border_radius_sm,
+            horizontal_item_border_radius: 0.,
+            horizontal_item_selected_color: map.color_primary,
+            horizontal_item_selected_bg: transparent,
+            horizontal_item_hover_bg: transparent,
+            horizontal_line_height: 46.,
+            horizontal_item_padding: Padding::xy(0., 20.),
+            horizontal_item_margin: Padding::xy(0., 0.),
+            horizontal_item_height: 46.,
+            icon_size: map.font_size,
+            icon_margin_inline_end: alias.margin_xs,
+            collapsed_icon_size: 16.,
+            collapsed_width: 80.,
+            collapsed_margin_inline_end: 12.,
+            group_title_color: alias.color_text_description,
+            group_title_font_size: map.font_size,
+            group_title_line_height: map.line_height,
+            group_title_padding: Padding::xy(8., 16.),
+            item_padding_inline: 16.,
+            sub_menu_item_padding_inline: 20.,
+            inline_indent: 24.,
+            motion_duration: map.motion_duration_mid,
+            popup_bg: map.color_bg_elevated,
+            active_bar_width: map.line_width_bold,
+            active_bar_border_width: seed.line_width,
+            active_bar_color: map.color_primary,
+            dark_item_color: alias.color_text_light_solid,
+            dark_item_bg: Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+            dark_sub_menu_item_bg: Rgba::from_bytes(0x00, 0x0c, 0x17, 0xff),
+            dark_item_hover_color: alias.color_text_light_solid,
+            dark_item_hover_bg: transparent,
+            dark_item_selected_color: alias.color_text_light_solid,
+            dark_item_selected_bg: map.color_primary,
+            dark_popup_bg: Rgba::from_bytes(0x00, 0x15, 0x29, 0xff),
+            dark_group_title_color: alias.color_text_description,
+        }
+    }
+}
+
+token_struct! {
+    /// Pagination 的 Component Token（对齐 antd `components/pagination/style`）。
+    pub struct PaginationToken => PaginationTokenPatch {
+        /// 页码项背景色。
+        pub item_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 页码项尺寸（px）。
+        pub item_size: f64 = 32.,
+        /// 小号页码项尺寸（px）。
+        pub item_size_sm: f64 = 24.,
+        /// 激活页码项背景色。
+        pub item_active_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 上 / 下一页等链接项背景色。
+        pub item_link_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 激活且禁用页码项文字颜色。
+        pub item_active_color_disabled: Rgba = Rgba::from_bytes(0, 0, 0, 0x40),
+        /// 激活且禁用页码项背景色。
+        pub item_active_bg_disabled: Rgba = Rgba::from_bytes(0, 0, 0, 0x26),
+        /// 输入框背景色。
+        pub item_input_bg: Rgba = Rgba::from_bytes(0xff, 0xff, 0xff, 0xff),
+        /// 小号尺寸下每页数量选择器顶部偏移（px）。
+        pub mini_options_size_changer_top: f64 = 0.,
+        /// 页码项横向内边距（antd `paginationItemPaddingInline`）。
+        pub padding_inline: f64 = 6.,
+        /// 省略号项字间距（antd `paginationEllipsisLetterSpacing`）。
+        pub ellipsis_letter_spacing: f64 = 2.,
+        /// 省略号项文本缩进（antd `paginationEllipsisTextIndent`，单位 em）。
+        pub ellipsis_text_indent: f64 = 0.13,
+        /// 简易模式斜杠左侧间距（antd `paginationSlashMarginInlineStart`）。
+        pub slash_margin_inline_start: f64 = 12.,
+        /// 简易模式斜杠右侧间距（antd `paginationSlashMarginInlineEnd`）。
+        pub slash_margin_inline_end: f64 = 12.,
+        /// 小号选项区左侧间距（antd `paginationMiniOptionsMarginInlineStart`）。
+        pub mini_options_margin_inline_start: f64 = 2.,
+        /// 快速跳转输入框宽度（px）。
+        pub quick_jumper_input_width: f64 = 50.,
+        /// 小号快速跳转输入框宽度（px）。
+        pub mini_quick_jumper_input_width: f64 = 44.,
+    }
+}
+
+impl PaginationToken {
+    /// antd `prepareComponentToken` / `prepareToken` 默认值派生。
+    pub fn derive(global: &GlobalToken) -> Self {
+        let map = &global.map;
+        let alias = &global.alias;
+        Self {
+            item_bg: map.color_bg_container,
+            item_size: map.control_height,
+            item_size_sm: map.control_height_sm,
+            item_active_bg: map.color_bg_container,
+            item_link_bg: map.color_bg_container,
+            item_active_color_disabled: alias.color_text_disabled,
+            item_active_bg_disabled: alias.control_item_bg_active_disabled,
+            item_input_bg: map.color_bg_container,
+            mini_options_size_changer_top: 0.,
+            padding_inline: alias.margin_xxs * 1.5,
+            ellipsis_letter_spacing: alias.margin_xxs / 2.,
+            ellipsis_text_indent: 0.13,
+            slash_margin_inline_start: alias.margin_sm,
+            slash_margin_inline_end: alias.margin_sm,
+            mini_options_margin_inline_start: alias.margin_xxs / 2.,
+            quick_jumper_input_width: map.control_height_lg * 1.25,
+            mini_quick_jumper_input_width: map.control_height_lg * 1.1,
         }
     }
 }

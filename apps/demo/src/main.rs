@@ -12,6 +12,8 @@ mod grid;
 mod icons;
 mod layout;
 mod masonry;
+mod menu;
+mod pagination;
 mod sidebar;
 mod space;
 mod splitter;
@@ -93,6 +95,10 @@ struct DemoView {
     layout_state: layout::PageState,
     /// Masonry 示例页的交互状态（动态条目、持续更新高度）。
     masonry_state: masonry::PageState,
+    /// Menu 示例页的交互状态（回调记录、受控展开、模式与折叠状态）。
+    menu_state: menu::PageState,
+    /// Pagination 示例页的交互状态（回调记录与受控页码）。
+    pagination_state: pagination::PageState,
     /// Space 示例页的交互状态（间距大小、行内换行单列开关）。
     space_state: space::PageState,
     /// Splitter 示例页的交互状态（受控尺寸、折叠动画、图标模式）。
@@ -143,6 +149,8 @@ impl Render for DemoView {
                 "grid" => grid::page(&token, viewport_width).into_any_element(),
                 "layout" => layout::page(&token, &self.layout_state, viewport_width, cx).into_any_element(),
                 "masonry" => masonry::page(&token, &self.masonry_state, viewport_width, cx).into_any_element(),
+                "menu" => menu::page(&token, &self.menu_state, cx).into_any_element(),
+                "pagination" => pagination::page(&token, &self.pagination_state, cx).into_any_element(),
                 "space" => space::page(&token, &self.space_state, cx).into_any_element(),
                 "splitter" => splitter::page(&token, &self.splitter_state, cx).into_any_element(),
                 "anchor" => anchor::page(&token, &self.anchor_state, cx).into_any_element(),
