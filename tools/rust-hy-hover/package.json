@@ -1,0 +1,86 @@
+{
+    "name": "rust-hy-hover",
+    "displayName": "Rust Hy Hover",
+    "description": "用本地 Hy-MT3-1.8B 翻译 rust-analyzer 文档，结果显示在左侧栏",
+    "version": "0.1.9",
+    "publisher": "local",
+    "license": "MIT",
+    "engines": {
+        "vscode": "^1.85.0"
+    },
+    "categories": [
+        "Programming Languages"
+    ],
+    "activationEvents": [
+        "onLanguage:rust",
+        "onView:rustHyHoverTranslate",
+        "onCommand:rustHyHover.translateAtCursor"
+    ],
+    "main": "./extension.js",
+    "contributes": {
+        "commands": [
+            {
+                "command": "rustHyHover.prepareRuntime",
+                "title": "Rust Hy Hover: 准备本地模型"
+            },
+            {
+                "command": "rustHyHover.restartServer",
+                "title": "Rust Hy Hover: 重启翻译服务"
+            },
+            {
+                "command": "rustHyHover.openSidebar",
+                "title": "Rust Hy Hover: 打开翻译栏"
+            },
+            {
+                "command": "rustHyHover.translateAtCursor",
+                "title": "翻译文档"
+            },
+            {
+                "command": "rustHyHover.openComparePanel",
+                "title": "Rust Hy Hover: 打开对照面板"
+            }
+        ],
+        "menus": {
+            "editor/context": [
+                {
+                    "command": "rustHyHover.translateAtCursor",
+                    "when": "editorLangId == rust",
+                    "group": "navigation@90"
+                }
+            ]
+        },
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "rustHyHoverSidebar",
+                    "title": "Rust 翻译",
+                    "icon": "media/translate.svg"
+                }
+            ]
+        },
+        "views": {
+            "rustHyHoverSidebar": [
+                {
+                    "type": "webview",
+                    "id": "rustHyHoverTranslate",
+                    "name": "译文"
+                }
+            ]
+        },
+        "configuration": {
+            "title": "Rust Hy Hover",
+            "properties": {
+                "rustHyHover.comparePanel": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "翻译时额外打开编辑器旁边的对照面板。默认关闭，译文显示在左侧栏"
+                },
+                "rustHyHover.gpuLayers": {
+                    "type": "number",
+                    "default": 99,
+                    "description": "放到 GPU 上的层数，失败时会自动退回 CPU"
+                }
+            }
+        }
+    }
+}
